@@ -7,7 +7,7 @@
 | 02.12.2026 | 15:00 - 16:35 | 2 | La deuxième version du MCD et MLD fini. Documentation commencé. |  |
 | 04.12.2026 | 8:00 - 8:45 | 1 | Finalisation de la documentation pour la deuxième cersion du MCD |  |
 | 04.12.2026 | 8:45 - 9:35 | 1 | La création de la base des données et la documentation. |  |
-|  |  |  |  |  |
+| 04.12.2026 | 9:50 - 11:25 | 2 | Les load data términés; La documentation sur les load data términés.  |  |
 |  |  |  |  |  |
 |  |  |  |  |  |
 |  |  |  |  |  |

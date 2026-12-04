@@ -158,17 +158,41 @@ lundi BOOLEAN DEFAULT 0 --pour chaque jour on mets le valeur par défaut pour qu
 
 A la fin de chaque table on définit ENGINE=InnoDB parce que pour les transactions on est obliger de l'utiliser.
 
-### 
+## Le script d'insértion des données
 
-Pour copier le script dans le conteneur Docker il vous suffit d'executer cette commande dans git bash
+```sql
+LOAD DATA LOCAL INFILE '/scripts/src/exports_tsv_final/t_type_avion.tsv' --le chemin absolu dans conteneur
+INTO TABLE t_type_avion --la table
+FIELDS TERMINATED BY '\t' --les colonnes sont séparées par \t
+LINES TERMINATED BY '\n' --les lines se terminent par \n
+IGNORE 1 ROWS --on ignore la 1 ligne
+(type_avion_id, nom, description); --les nom des colonnes
+```
+
+## La marche à suivre pour lancer la base des données
+
+1. Copiez le fichier `config/scripts/create_db.sql` dans `src/Docker/scripts`
+2. Copiez le dossier `src/exports_tsv_final` dans `src/Docker/scripts`
+3. Ensuite dans le dossier `src/Docker` renommer le fichier `.env.example` en `.env`.
+4. Dans le dossier `src/Docker` lancez le git bash et effectuer la commande 
+```Dockerfile 
+docker compose up -d --build
+```
+5. Dans le gitbash lancez la commande:
 ```bash
-docker cp scripts/create_db.sql db:/
-
 docker exec -it db bash
 ```
-Ensuite on execute dans environment docker cette commande
+6. Ensuite executez cette commande
 ```bash
 mysql -u root -p < create_db.sql
 ```
+7. Ouvrez  [`PHPMyAdmin`](http://localhost:8081/) pour vérifier si les données ont été bien insérées.
+
+## Preuves de la création et des insértions
+Les load data s'est terminés sans erreur.
+![preuve-insertion](./img/preuve-load_data.png)
 
 ![preuve-create_db](./img/preuve-create_db.png)
+
+
+
