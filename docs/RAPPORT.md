@@ -107,7 +107,7 @@ Autheur : Maltsev Petro
 
 **Table t_programme_vol:**
 
-1. t_nom_planifie => t_programme_vol
+1. t_vol_planifie => t_programme_vol
 2. vol_planifie_id => numero_vol
 3. Le type du chamo `numero_vol` changé. int => char(6)
 4. depart_horaire => heure_depart
@@ -115,3 +115,60 @@ Autheur : Maltsev Petro
 6. Les champs avec les jours de la semaine sont ajoutés. Le type est boolean.
 7. compagnie_iata_fk => compagnie_fk
 8. Les types de foreigns keys changé.
+
+**Table t_vol:**
+
+1. t_vol_reel
+2. `jour` supprimé
+3. nouvelle liasion entre t_vol et t_programme_vol
+
+**Table t_reservation:**
+
+1. `prix` decimal(10,2) => decimal(5,2)
+2. liasion supprimée entre `t_programme_vol` et `t_reservation` 
+3. Le type du champ `siege` changé. text => varchar 4
+
+**Table t_passager:**
+
+1. passager_passeport_id => passager_id. Type changé de varchar 9 => int
+2. Le champ `numero_passeport` ajouté avec le type char 7. 
+
+## Le script de création de la base des données
+
+```sql
+DROP DATABASE IF EXISTS db_aeroport; -- si la base des données existe on la supprime pour insérer la nouvelle
+
+CREATE DATABASE db_aeroport
+DEFAULT CHARACTER SET utf8mb4
+COLLATE utf8mb4_0900_as_ci; 
+-- la création de la base des données avec le charset utf8mb4. Il contient toutes les langues du monde. 
+-- 0900 signifie la version la plus recente d'unicode qui est UCA 9.0.0
+-- as => Accent Sensitive parce que on doit différéncier les données avec les accents et sans accents.
+-- ci => Case Insensitive pour la recherche facile.
+
+SET GLOBAL local_infile = 1; -- Permet de charger des fichiers CSV et TSV dans la base de données
+SET NAMES utf8mb4; -- Attribue le charset utfmb4 à la console
+
+capacite SMALLINT CHECK(capacite >= 0) --la table t_avion; avion ne peut pas avoir la capacité negative
+
+prix DECIMAL(5,2)  CHECK(prix >= 0) --la table t_reservation; on ne peut pas avoir les prix negatif
+
+lundi BOOLEAN DEFAULT 0 --pour chaque jour on mets le valeur par défaut pour que à chaque insértion on n'inserte pas les données à la main
+```
+
+A la fin de chaque table on définit ENGINE=InnoDB parce que pour les transactions on est obliger de l'utiliser.
+
+### 
+
+Pour copier le script dans le conteneur Docker il vous suffit d'executer cette commande dans git bash
+```bash
+docker cp scripts/create_db.sql db:/
+
+docker exec -it db bash
+```
+Ensuite on execute dans environment docker cette commande
+```bash
+mysql -u root -p < create_db.sql
+```
+
+![preuve-create_db](./img/preuve-create_db.png)

@@ -1,13 +1,13 @@
 # Journal de Travail : Gestion d'un aéroport
 
-| Date | Horaire | Explications | Autres |
-| :--- | :--- | :--- | :--- |
-| 27.11.2026 | 09:50 - 12:20 | Entrée dans le projet. Lecture du cahier des charges. MCD et MLD terminé. | A rendre au chef du projet. |
-| 02.12.2026 | 13:10 - 14:45 | La documentation sur la création du MCD et du MLD |  |
-| 02.12.2026 | 15:00 - 16:35 | La deuxième version du MCD et MLD fini. Documentation commencé. |  |
-|  |  |  |  |
-|  |  |  |  |
-|  |  |  |  |
-|  |  |  |  |
-|  |  |  |  |
-|  |  |  |  |
+| Date | Horaire | Nb de périodes | Explications | Autres |
+| :--- | :--- | :--- | :--- | :--- |
+| 27.11.2026 | 09:50 - 12:20 | 3 | Entrée dans le projet. Lecture du cahier des charges. MCD et MLD terminé. | A rendre au chef du projet. |
+| 02.12.2026 | 13:10 - 14:45 | 2 | La documentation sur la création du MCD et du MLD |  |
+| 02.12.2026 | 15:00 - 16:35 | 2 | La deuxième version du MCD et MLD fini. Documentation commencé. |  |
+| 04.12.2026 | 8:00 - 8:45 | 1 | Finalisation de la documentation pour la deuxième cersion du MCD |  |
+| 04.12.2026 | 8:45 - 9:35 | 1 | La création de la base des données et la documentation. |  |
+|  |  |  |  |  |
+|  |  |  |  |  |
+|  |  |  |  |  |
+|  |  |  |  |  |
