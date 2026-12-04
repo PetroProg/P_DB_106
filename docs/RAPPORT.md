@@ -1,31 +1,117 @@
+# RAPPORT - P_DB 106 SkyConnect
 Autheur : Maltsev Petro
 
 
+## MCD et MLD - Version 1
 
+### MCD
+![MCD](./img/MCD.png)
+### MLD
+![MLD](./img/MLD.png)
 
-#
+### La logique lors de la création des tables
+**Table t_aeroport:**
 
-## Les données de l'aéroport
+1. icao_id est unique, donc il peut être representé comme un id (char 4). 
+2. iata n'est pas unique mais utilisé pour l'affichage de l'aéroport dans le billet (char 3). 
+3. nom_officiel est le nom officiel de l'aéroport (text). 
 
-**Table Aéroport:**
-Code IATA et ICAO:
+**Table t_passager:**
 
-* IATA => 3 lettres (Code n'est pas unique)(CDG --> Paris Charles de Gaulle)
-* ICAO => 4 lettres (Système aérienne; pour CDG --> LFPG)(Code est unique)
+1. passager_passeport_id => le code unique du passeport qui varie entre 6 et 9 caractères. Peut être un id (varchar 9).
+2. nom => le nom d'un passager (varchar 20).
+3. prenom => le prénom d'un passager (varchar 20).
 
-Chaque aéroport a le nom officiel
+**Table t_type_avion:**
 
-**Table compagnie aériennes**
-Code IATA => 2 lettres (AF --> Air France)
-Elle a le nom officiel
-La compagnie est associée à l'aéroport 
+1. avion_type_id => le type d'un avion est unique qui peut être répresenter comme id (varchar 50).
+2. modele => le modele d'un avion (varchar 50).
+3. description => description d'un type d'avion (text).
 
-**Table caracteristiques**
+**Table t_compagnie:**
 
+1. compagnie_iata_id => le code unique de la compagnie qui est composé de 2 caractères (char 2).
+2. nom_officiel d'une compagnie (text).
+3. aeroport_icao_fk => la compagnie a toujours l'aéroport de référence (char 4).
 
-**Table avion**
-Type d'un avion
-Modele
-Description
-Capacité
+**Table t_avion:**
 
+1. avion_id => id d'un avion (int).
+2. capacite => la capacité d'un avion n'est pas la même partout donc est une proprieté séparée (smallint).
+3. compagnie_iata_fk => chaque avion appartient à une compagnie (char 2).
+4. type_avion_fk => chaque avion a une type d'avion (varchar 50).
+
+**Table t_vol_planifie:**
+
+1. vol_planifie_id => id d'un vol planifié (int).
+2. frequence => les jours stockés de chaque vol (varchar 70). Par exemple 'Mardi Vendredi Samedi'.
+3. depart_horaire => l'heure planifié de départ (time).
+4. compagnie_iata_fk => chaque vol est associé à une compagnie (char 2).
+5. aeroport_depart_fk => aéroport de départ d'un avion (char 4).
+6. aeroport_arrive_fk => aéroport d'arrivé d'un avion (char 4).
+
+**Table t_vol_reel:**
+
+1. vol_reel_id => id d'un vol réel (int).
+2. jour => jour d'un vol (varchar 8).
+3. heure_depart => heure de départ d'un avion (time).
+4. heure_arrive => heure d'arrivé d'un avion (time).
+5. date_vol => date du vol (date).
+6. aeroport_depart_reel_fk => id d'un aéroport de départ (char 4).
+7. compagnie_iata_fk => id d'une compagnie responsable pour ce vol (char 2).
+8. avion_fk => id d'un avion responsable (int).
+9. aeroport_arrive_reel_fk => id d'un aéroport d'arrivé (char 4).
+
+**Table t_reservation:**
+
+1. reservarion_id => id d'un réservation (int).
+2. prix => le prix d'un siège (decimal 10,2)
+3. siege => le ou les numéro sur les sièges (text).
+4. passanger_passeport_fk => id d'un passeport du passager (varchar 9).
+5. vol_planifie_fk => id d'un vol planifié (int).
+6. vol_reel_fk => id d'un vol réel pour afficher les données changées (int).
+
+## MCD et MLD - Version 2
+### MCD
+![MCD](./img/MCD_v2.png)
+### MLD
+![MLD](./img/MLD_v2.png)
+
+### Les différences entre les versions
+
+**Table t_type_avion:**
+
+1. Le champ modele => nom
+2. L'id avion_type_id => type_avion_id
+
+**Table t_avion:**
+
+1. Le champ compagnie_iata_fk => compagnie_fk
+2. Les types de compagnie_fk et type_avion_fk ont changés
+
+**Table t_compagnie:**
+
+1. compagnie_iata_id => compagnie_id
+2. Le champ code_iata ajouté
+3. nom_officiel => nom
+4. Le type du champ `nom` changé. text => varchar(50)
+5. aeroport_icao_fk => aeroport_fk et son type changé
+
+**Table t_aeroport:**
+
+1. icao_id => aeroport_id
+2. iata => code_iata
+3. code_icao ajouté
+4. nom_officiel => nom
+5. Le type du champ `nom` changé. text => varchar(50)
+
+**Table t_programme_vol:**
+
+1. t_nom_planifie => t_programme_vol
+2. vol_planifie_id => numero_vol
+3. Le type du chamo `numero_vol` changé. int => char(6)
+4. depart_horaire => heure_depart
+5. Le champ `frequence` supprimé
+6. Les champs avec les jours de la semaine sont ajoutés. Le type est boolean.
+7. compagnie_iata_fk => compagnie_fk
+8. Les types de foreigns keys changé.
