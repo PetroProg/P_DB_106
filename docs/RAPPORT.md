@@ -4,6 +4,8 @@ Autheur : Maltsev Petro
 
 ## MCD et MLD - Version 1
 
+La prémière vérsion était réalisée en binôme avec Quantin Dubard sur la feuille.
+
 ### MCD
 ![MCD](./img/MCD.png)
 ### MLD
@@ -184,15 +186,212 @@ docker exec -it db bash
 ```
 6. Ensuite executez cette commande
 ```bash
-mysql -u root -p < create_db.sql
+mysql -u root -p --local-infile=1 < scripts/create_db.sql
 ```
 7. Ouvrez  [`PHPMyAdmin`](http://localhost:8081/) pour vérifier si les données ont été bien insérées.
 
 ## Preuves de la création et des insértions
-Les load data s'est terminés sans erreur.
+Les load data s'est terminés sans erreur.  
 ![preuve-insertion](./img/preuve-load_data.png)
 
 ![preuve-create_db](./img/preuve-create_db.png)
 
+![phpmyadmin](./img/phpmyadmin.png)
+
+## Les requêtes SQL
+
+Requête 1.
+```sql
+SELECT *
+FROM t_avion 
+WHERE compagnie_fk = 60
+ORDER BY capacite DESC
+LIMIT 2;
+```
+
+Preuve :  
+![preuve-1](./img/preuves-sql/preuve-1.png)
+
+Requête 2.  
+```sql
+SELECT *
+FROM t_vol
+ORDER BY heure_depart DESC
+LIMIT 3;
+```
+
+Preuve :  
+![preuve-2](./img/preuves-sql/preuve-2.png)
+
+Requête 3.  
+```sql
+SELECT COUNT(vol_id) AS nb_vols, compagnie_fk
+FROM t_vol
+GROUP BY compagnie_fk
+ORDER BY nb_vols DESC;
+```
+
+Preuve :  
+![preuve-3](./img/preuves-sql/preuve-3.png)
+
+Requête 4. 
+```sql
+SELECT p.nom, p.prenom, p.numero_passeport, a.nom
+FROM t_reservation AS r
+INNER JOIN t_passager AS p
+ON r.passager_fk = p.passager_id
+INNER JOIN t_vol AS v
+ON r.vol_fk = v.vol_id
+INNER JOIN t_aeroport AS a
+ON v.aeroport_depart_fk = a.aeroport_id;
+```
+
+Preuve :  
+![preuve-4](./img/preuves-sql/preuve-4.png)
+
+Requête 5. 
+Sans index cette requête prends une minute.
+```sql
+SELECT AVG(prix) AS prix_moyen, vol_fk 
+FROM t_reservation
+GROUP BY vol_fk
+ORDER BY prix_moyen ASC;
+```
+
+Preuve :  
+![preuve-5](./img/preuves-sql/preuve-5.png)
+
+Requête 6.  
+```sql
+SELECT a.nom AS aeroport, c.nom AS compagnie
+FROM t_compagnie AS c 
+RIGHT JOIN t_aeroport AS a 
+ON c.aeroport_fk = a.aeroport_id;
+```
+
+Preuve :  
+![preuve-6](./img/preuves-sql/preuve-6.png)
+
+Requête 7.
+```sql
+SELECT c.nom, COUNT(a.avion_id) AS nb_avions 
+FROM t_avion AS a 
+RIGHT JOIN t_compagnie AS c 
+ON a.compagnie_fk = c.compagnie_id
+GROUP BY c.nom
+ORDER BY nb_avions DESC;
+```
+
+Preuve :  
+![preuve-7](./img/preuves-sql/preuve-7.png)
+
+Requête 8.
+```sql
+SELECT compagnie_fk, COUNT(vol_id) AS nb_vols
+FROM t_vol
+GROUP BY compagnie_fk
+HAVING nb_vols > 1500
+ORDER BY nb_vols DESC
+LIMIT 5;
+```
+Preuve :  
+![preuve-8](./img/preuves-sql/preuve-8.png)
+
+Requête 9.
+```sql
+SELECT c.nom AS nom_compagnie, a.nom AS nom_aeroport, COUNT(vol_id) AS nb_vols
+FROM t_vol AS v 
+INNER JOIN t_compagnie AS c 
+ON v.compagnie_fk = c.compagnie_id
+INNER JOIN t_aeroport AS a 
+ON v.aeroport_depart_fk = a.aeroport_id
+GROUP BY nom_compagnie, nom_aeroport
+ORDER BY nom_compagnie ASC, nom_aeroport ASC, nb_vols DESC;
+```
+
+Preuve :   
+![preuve-9](./img/preuves-sql/preuve-9.png)
+
+Requête 10.
+```sql
+SELECT SUM(a.capacite) AS capacite_total, c.nom AS nom_compagnie, t.nom AS nom_type_avion
+FROM t_avion AS a 
+INNER JOIN t_type_avion AS t
+ON a.type_avion_fk = t.type_avion_id
+INNER JOIN t_compagnie AS c 
+ON a.compagnie_fk = c.compagnie_id
+GROUP BY nom_compagnie, nom_type_avion
+ORDER BY capacite_total DESC;
+```
+
+Preuve :   
+![preuve-10](./img/preuves-sql/preuve-10.png)
+
+Requête 11.
+```sql
+SELECT c.compagnie_id
+FROM t_compagnie AS c
+WHERE c.compagnie_id NOT IN (
+    SELECT DISTINCT compagnie_fk
+    FROM t_avion
+    WHERE compagnie_fk IS NOT NULL
+);
+```
+Preuve :  
+![preuve-11](./img/preuves-sql/preuve-11.png)
+
+Requête 12.
+```sql
+SELECT p.numero_vol, p.heure_depart
+FROM t_programme_vol AS p 
+INNER JOIN t_aeroport AS a 
+ON p.aeroport_depart_fk = a.aeroport_id
+WHERE a.code_iata = 'MPL'
+AND a.nom LIKE '%Montpellier%';
+```
+Preuve :  
+![preuve-12](./img/preuves-sql/preuve-12.png)
+
+Requête 13.
+```sql
+SELECT COUNT(passager_id) AS total_passagers,
+		SUM(numero_passeport REGEXP '^[A-Z][0-9]{6}$') AS total_valides,
+        SUM(numero_passeport NOT REGEXP '^[A-Z][0-9]{6}$') AS total_invalides
+FROM t_passager;
+```
+Preuve :  
+![preuve-13](./img/preuves-sql/preuve-13.png)
+
+Requête 14.
+
+```sql
+SELECT numero_vol
+FROM t_programme_vol
+WHERE numero_vol REGEXP '^AM[0-9][8][0-9][0-9]|SL[0-9][8][0-9][0-9]$'  
+ORDER BY `t_programme_vol`.`numero_vol` DESC;
+```
+
+Preuve : 
+![preuve-14](./img/preuves-sql/preuve-14.png)
+
+Requête 15.
+```sql
+SELECT c.nom, COUNT(a.avion_id) AS nb_avions
+FROM t_avion AS a
+INNER JOIN t_type_avion AS t 
+ON a.type_avion_fk = t.type_avion_id
+INNER JOIN t_compagnie AS c 
+ON a.compagnie_fk = c.compagnie_id
+WHERE t.nom REGEXP '^(Airbus ?3[3458]0|Boeing ?7[478]7)'
+GROUP BY c.nom
+HAVING nb_avions > 2
+ORDER BY nb_avions DESC;
+```
+Preuve : 
+![preuve-15](./img/preuves-sql/preuve-15.png)
 
 
+La commande utilisé pour la structure de la table
+```sql
+DESCRIBE t_passager;
+```
