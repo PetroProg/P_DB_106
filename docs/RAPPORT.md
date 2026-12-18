@@ -414,9 +414,129 @@ La commande utilisé pour la structure de la table
 DESCRIBE t_passager;
 ```
 
+## Les indexes
+
+1. Requête 1
+
+Pour cette requête je trouve qu'on n'a pas forcement besoin des index parce que
+- La table t_vol sera souvent en mode d'écriture. La création des index sur cette table peut empêcher la vitesse d'écriture.
+- Il n'y a pas des fonctions d'agrégation lourdes qui exige beaucoup de temps.
+- Ici, la sélection est faite en partie sur les ids et fks. MySQL crée automatiquement les index sur les champs avec les contraintes UNIQUE ou PRIMARY KEY.
+
+A l'aide de cette commande on peut vérifier l'existance des index crée par le système
+```sql
+SHOW INDEX FROM t_vol;
+```
+
+![INDEX](./img/index-1.png)
+
+2. Requête 2
+
+Pour cette requête on a besoin d'un index à cause de la fonction d'agrégation.
+Dans ce cas l'index doit être crée sur la colonne nom de la table t_aeroport pour accéler le regroupement.
+
+```sql
+CREATE INDEX idx_nom_aeroport ON t_aeroport(nom);
+```
+
+## Les utilisateurs
+
+### Admin
+
+```sql
+CREATE ROLE 'admin_aeroport';
+
+GRANT ALL PRIVILEGES ON db_aeroport.* TO 'admin_aeroport' WITH GRANT OPTION;
+
+CREATE USER 'admin_aeroport'@'localhost' IDENTIFIED BY 'admin';
+
+GRANT 'admin_aeroport' TO 'admin_aeroport'@'localhost';
+
+SHOW GRANTS FOR 'admin_aeroport';
+```
+
+### Gestionnaire des vols
+
+```sql
+CREATE ROLE 'gestion_vol';
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON db_aeroport.t_programme_vol TO 'gestion_vol'@'localhost';
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON db_aeroport.t_vol TO 'gestion_vol'@'localhost';
+
+GRANT SELECT ON db_aeroport.t_aeroport TO 'gestion_vol'@'localhost';
+
+GRANT SELECT ON db_aeroport.t_compagnie TO 'gestion_vol'@'localhost';
+
+GRANT SELECT ON db_aeroport.t_avion TO 'gestion_vol'@'localhost';
+
+GRANT SELECT ON db_aeroport.t_type_avion TO 'gestion_vol'@'localhost';
+
+CREATE USER 'gestion_vol'@'localhost' IDENTIFIED BY 'gestion_vol';
+
+GRANT 'gestion_vol' TO 'gestion_vol'@'localhost';
+
+SHOW GRANTS FOR 'gestion_vol';
+```
+
+### Agent des réservations
+
+```sql
+CREATE ROLE 'agent_reserv';
+
+GRANT SELECT, INSERT, UPDATE ON db_aeroport.t_passager TO 'agent_reserv';
+
+GRANT SELECT, INSERT, UPDATE ON db_aeroport.t_reservation TO 'agent_reserv';
+
+GRANT SELECT ON db_aeroport.t_vol TO 'agent_reserv';
+
+GRANT SELECT ON db_aeroport.t_programme_vol TO 'agent_reserv';
+
+CREATE USER 'agent_reserv'@'localhost' IDENTIFIED BY 'agent_reserv';
+
+GRANT 'agent_reserv' TO 'agent_reserv'@'localhost';
+
+SHOW GRANTS FOR 'agent_reserv';
+```
+
+### Agent du comptoir
+
+```sql
+CREATE ROLE 'agent_compta';
+
+GRANT SELECT, UPDATE ON db_aeroport.t_reservation TO 'agent_compta';
+
+GRANT SELECT ON db_aeroport.t_passager TO 'agent_compta';
+
+GRANT SELECT ON db_aeroport.t_vol TO 'agent_compta';
+
+CREATE USER 'agent_compta'@'localhost' IDENTIFIED BY 'agent_compta';
+
+GRANT 'agent_compta' TO 'agent_compta'@'localhost';
+
+SHOW GRANTS FOR 'agent_compta';
+```
+
+### Analyste
+
+```sql
+CREATE ROLE 'analyste';
+
+GRANT SELECT ON db_aeroport.* TO 'analyste';
+
+CREATE USER 'analyste'@'localhost' IDENTIFIED BY 'analyste';
+
+GRANT 'analyste' TO 'analyste'@'localhost';
+
+SHOW GRANTS FOR 'analyste';
+```
+
+
+
 ## Sources
 
 1. [REGEXP](https://www.geeksforgeeks.org/mysql/mysql-regular-expressions-regexp/)
 2. [REGEXP](https://www.datacamp.com/doc/mysql/mysql-regexp)
 3. [MySQL syntax](https://www.w3schools.com/sql/)
 4. [Rapport de l'autre élève](https://github.com/b1t3zzZ/P_DB_106/blob/main/Rapport_100%25.md)
+5. [Création de l'user](https://www.datacamp.com/doc/mysql/mysql-grant)
