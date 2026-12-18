@@ -1,10 +1,15 @@
 # RAPPORT - P_DB 106 SkyConnect
 Autheur : Maltsev Petro
 
+## Introduction
+
+Dans le cadre de ce projet on doit créer la base des données d'un aéroport SkyConnect.
+Ce projet consiste à apprendre créer, gérer et faire des manipulations avec la base des données complexes. 
 
 ## MCD et MLD - Version 1
 
 La prémière vérsion était réalisée en binôme avec Quantin Dubard sur la feuille.
+Ma partie réalisé était la logique des tables, leurs données et les liasons entre les tables
 
 ### MCD
 ![MCD](./img/MCD.png)
@@ -83,7 +88,7 @@ La prémière vérsion était réalisée en binôme avec Quantin Dubard sur la f
 
 **Table t_type_avion:**
 
-1. Le champ modele => nom
+1. Le champ modele => nom en varchar 50
 2. L'id avion_type_id => type_avion_id
 
 **Table t_avion:**
@@ -126,14 +131,14 @@ La prémière vérsion était réalisée en binôme avec Quantin Dubard sur la f
 
 **Table t_reservation:**
 
-1. `prix` decimal(10,2) => decimal(5,2)
-2. liasion supprimée entre `t_programme_vol` et `t_reservation` 
-3. Le type du champ `siege` changé. text => varchar 4
+1. liasion supprimée entre `t_programme_vol` et `t_reservation` 
+2. Le type du champ `siege` changé. text => varchar 4
 
 **Table t_passager:**
 
 1. passager_passeport_id => passager_id. Type changé de varchar 9 => int
 2. Le champ `numero_passeport` ajouté avec le type char 7. 
+3. Le nom et le prenom sont de type varchar 50 maintenant.
 
 ## Le script de création de la base des données
 
@@ -163,12 +168,13 @@ A la fin de chaque table on définit ENGINE=InnoDB parce que pour les transactio
 ## Le script d'insértion des données
 
 ```sql
-LOAD DATA LOCAL INFILE '/scripts/src/exports_tsv_final/t_type_avion.tsv' --le chemin absolu dans conteneur
-INTO TABLE t_type_avion --la table
-FIELDS TERMINATED BY '\t' --les colonnes sont séparées par \t
-LINES TERMINATED BY '\n' --les lines se terminent par \n
-IGNORE 1 ROWS --on ignore la 1 ligne
-(type_avion_id, nom, description); --les nom des colonnes
+LOAD DATA LOCAL INFILE '/scripts/src/exports_tsv_final/t_aeroport.tsv' -- le chemin absolu
+INTO TABLE t_aeroport --la table
+FIELDS TERMINATED BY '\t' --la fin de la colonne
+LINES TERMINATED BY '\n' -- la fin des lignes
+IGNORE 1 ROWS
+(aeroport_id, @code, code_icao, nom) --les nom des colonnes
+SET code_iata = NULLIF(@code, 'NULL'); --la variable qui remplace NULL de texte en valeur
 ```
 
 ## La marche à suivre pour lancer la base des données
@@ -197,6 +203,16 @@ Les load data s'est terminés sans erreur.
 ![preuve-create_db](./img/preuve-create_db.png)
 
 ![phpmyadmin](./img/phpmyadmin.png)
+
+![Type avion](./img/preuves-load_data/t_type_avion.png)
+
+![Aeroport et compagnie](./img/preuves-load_data/t_aeroport_t_compagnie.png)
+
+![Avion et passager](./img/preuves-load_data/t_avion_t_passager.png)
+
+![Programme vol et vol](./img/preuves-load_data/t_programme_vol_t_vol.png)
+
+![Réservation](./img/preuves-load_data/t_reservation.png)
 
 ## Les requêtes SQL
 
@@ -227,7 +243,7 @@ Requête 3.
 ```sql
 SELECT COUNT(vol_id) AS nb_vols, compagnie_fk
 FROM t_vol
-GROUP BY compagnie_fk
+GROUP BY compagnie_fk -- group by pour regrouper le nombre des vols par la compagnie
 ORDER BY nb_vols DESC;
 ```
 
@@ -238,7 +254,7 @@ Requête 4.
 ```sql
 SELECT p.nom, p.prenom, p.numero_passeport, a.nom
 FROM t_reservation AS r
-INNER JOIN t_passager AS p
+INNER JOIN t_passager AS p -- les 2 jointures pour obtenir les informations des 3 tables
 ON r.passager_fk = p.passager_id
 INNER JOIN t_vol AS v
 ON r.vol_fk = v.vol_id
@@ -254,7 +270,7 @@ Sans index cette requête prends une minute.
 ```sql
 SELECT AVG(prix) AS prix_moyen, vol_fk 
 FROM t_reservation
-GROUP BY vol_fk
+GROUP BY vol_fk -- le regroupement pour afficher le prix moyen par vol
 ORDER BY prix_moyen ASC;
 ```
 
@@ -265,7 +281,7 @@ Requête 6.
 ```sql
 SELECT a.nom AS aeroport, c.nom AS compagnie
 FROM t_compagnie AS c 
-RIGHT JOIN t_aeroport AS a 
+RIGHT JOIN t_aeroport AS a -- la jointure qui va afficher les valeurs null de t_aeroport
 ON c.aeroport_fk = a.aeroport_id;
 ```
 
@@ -276,9 +292,9 @@ Requête 7.
 ```sql
 SELECT c.nom, COUNT(a.avion_id) AS nb_avions 
 FROM t_avion AS a 
-RIGHT JOIN t_compagnie AS c 
+RIGHT JOIN t_compagnie AS c  -- right join pour afficher tous les valeurs null de t_compagnie
 ON a.compagnie_fk = c.compagnie_id
-GROUP BY c.nom
+GROUP BY c.nom --regroupement à cause de COUNT
 ORDER BY nb_avions DESC;
 ```
 
@@ -289,8 +305,8 @@ Requête 8.
 ```sql
 SELECT compagnie_fk, COUNT(vol_id) AS nb_vols
 FROM t_vol
-GROUP BY compagnie_fk
-HAVING nb_vols > 1500
+GROUP BY compagnie_fk --regroupement pour afficher le nombre des vols par compagnie
+HAVING nb_vols >= 1500
 ORDER BY nb_vols DESC
 LIMIT 5;
 ```
@@ -301,12 +317,12 @@ Requête 9.
 ```sql
 SELECT c.nom AS nom_compagnie, a.nom AS nom_aeroport, COUNT(vol_id) AS nb_vols
 FROM t_vol AS v 
-INNER JOIN t_compagnie AS c 
+INNER JOIN t_compagnie AS c -- les 2 jointures pour afficher les informations
 ON v.compagnie_fk = c.compagnie_id
 INNER JOIN t_aeroport AS a 
 ON v.aeroport_depart_fk = a.aeroport_id
-GROUP BY nom_compagnie, nom_aeroport
-ORDER BY nom_compagnie ASC, nom_aeroport ASC, nb_vols DESC;
+GROUP BY nom_compagnie, nom_aeroport --regroupement par 2 tables qui ne sont pas dans la fonction d'agrégation
+ORDER BY nom_compagnie ASC, nb_vols DESC;
 ```
 
 Preuve :   
@@ -316,11 +332,11 @@ Requête 10.
 ```sql
 SELECT SUM(a.capacite) AS capacite_total, c.nom AS nom_compagnie, t.nom AS nom_type_avion
 FROM t_avion AS a 
-INNER JOIN t_type_avion AS t
+INNER JOIN t_type_avion AS t -- les 2 jointures pour recupérer les informations de tables
 ON a.type_avion_fk = t.type_avion_id
 INNER JOIN t_compagnie AS c 
 ON a.compagnie_fk = c.compagnie_id
-GROUP BY nom_compagnie, nom_type_avion
+GROUP BY nom_compagnie, nom_type_avion -- group by par 2 tables qui ne sont pas pris en compte dans SUM
 ORDER BY capacite_total DESC;
 ```
 
@@ -329,13 +345,14 @@ Preuve :
 
 Requête 11.
 ```sql
-SELECT c.compagnie_id
+SELECT c.nom AS nom_compagnie
 FROM t_compagnie AS c
 WHERE c.compagnie_id NOT IN (
     SELECT DISTINCT compagnie_fk
     FROM t_avion
     WHERE compagnie_fk IS NOT NULL
-);
+) -- la requête imbriqué exigé selon le cahier des charges
+ORDER BY nom_compagnie ASC;
 ```
 Preuve :  
 ![preuve-11](./img/preuves-sql/preuve-11.png)
@@ -344,7 +361,7 @@ Requête 12.
 ```sql
 SELECT p.numero_vol, p.heure_depart
 FROM t_programme_vol AS p 
-INNER JOIN t_aeroport AS a 
+INNER JOIN t_aeroport AS a -- la jointure pour le tri par aeroport
 ON p.aeroport_depart_fk = a.aeroport_id
 WHERE a.code_iata = 'MPL'
 AND a.nom LIKE '%Montpellier%';
@@ -367,7 +384,7 @@ Requête 14.
 ```sql
 SELECT numero_vol
 FROM t_programme_vol
-WHERE numero_vol REGEXP '^AM[0-9][8][0-9][0-9]|SL[0-9][8][0-9][0-9]$'  
+WHERE numero_vol REGEXP '^(AM|SL)[0-9]8[0-9]{2}$' 
 ORDER BY `t_programme_vol`.`numero_vol` DESC;
 ```
 
@@ -378,12 +395,12 @@ Requête 15.
 ```sql
 SELECT c.nom, COUNT(a.avion_id) AS nb_avions
 FROM t_avion AS a
-INNER JOIN t_type_avion AS t 
+INNER JOIN t_type_avion AS t -- les 2 jointures pour le select
 ON a.type_avion_fk = t.type_avion_id
 INNER JOIN t_compagnie AS c 
 ON a.compagnie_fk = c.compagnie_id
-WHERE t.nom REGEXP '^(Airbus ?3[3458]0|Boeing ?7[478]7)'
-GROUP BY c.nom
+WHERE t.nom REGEXP '^(Airbus .?3[3458]0|Boeing ?7[478]7)'
+GROUP BY c.nom --regroupement par nom de compagnie à cause de la fonction d'agrégation
 HAVING nb_avions > 2
 ORDER BY nb_avions DESC;
 ```
@@ -395,3 +412,10 @@ La commande utilisé pour la structure de la table
 ```sql
 DESCRIBE t_passager;
 ```
+
+## Sources
+
+1. [REGEXP](https://www.geeksforgeeks.org/mysql/mysql-regular-expressions-regexp/)
+2. [REGEXP](https://www.datacamp.com/doc/mysql/mysql-regexp)
+3. [MySQL syntax](https://www.w3schools.com/sql/)
+4. [Rapport de l'autre élève](https://github.com/b1t3zzZ/P_DB_106/blob/main/Rapport_100%25.md)

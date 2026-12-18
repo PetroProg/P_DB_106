@@ -28,7 +28,7 @@ CREATE TABLE t_compagnie(
 
 CREATE TABLE t_type_avion(
    type_avion_id INT AUTO_INCREMENT,
-   nom VARCHAR(20) ,
+   nom VARCHAR(50) ,
    description TEXT,
    PRIMARY KEY(type_avion_id)
 ) ENGINE=InnoDB;
@@ -46,8 +46,8 @@ CREATE TABLE t_avion(
 CREATE TABLE t_passager(
    passager_id INT AUTO_INCREMENT,
    numero_passeport CHAR(7) ,
-   nom VARCHAR(20) ,
-   prenom VARCHAR(20) ,
+   nom VARCHAR(50) ,
+   prenom VARCHAR(50) ,
    PRIMARY KEY(passager_id),
    UNIQUE(numero_passeport)
 ) ENGINE=InnoDB;
@@ -92,7 +92,7 @@ CREATE TABLE t_vol(
 CREATE TABLE t_reservation(
    reservation_id INT AUTO_INCREMENT,
    siege VARCHAR(4),
-   prix DECIMAL(5,2)  CHECK(prix >= 0),
+   prix DECIMAL(10,2)  CHECK(prix >= 0),
    passager_fk INT NOT NULL,
    vol_fk INT NOT NULL,
    PRIMARY KEY(reservation_id),
@@ -107,12 +107,13 @@ LINES TERMINATED BY '\n'
 IGNORE 1 ROWS
 (type_avion_id, nom, description);
 
-LOAD DATA LOCAL INFILE '/scripts/src/exports_tsv_final/t_aeroport.tsv'
-INTO TABLE t_aeroport
-FIELDS TERMINATED BY '\t'
-LINES TERMINATED BY '\n'
+LOAD DATA LOCAL INFILE '/scripts/src/exports_tsv_final/t_aeroport.tsv' 
+INTO TABLE t_aeroport 
+FIELDS TERMINATED BY '\t' 
+LINES TERMINATED BY '\n' 
 IGNORE 1 ROWS
-(aeroport_id, code_iata, code_icao, nom);
+(aeroport_id, @code, code_icao, nom)
+SET code_iata = NULLIF(@code, 'NULL');
 
 LOAD DATA LOCAL INFILE '/scripts/src/exports_tsv_final/t_compagnie.tsv'
 INTO TABLE t_compagnie
