@@ -180,21 +180,22 @@ SET code_iata = NULLIF(@code, 'NULL'); --la variable qui remplace NULL de texte 
 ## La marche à suivre pour lancer la base des données
 
 1. Copiez le fichier `config/scripts/create_db.sql` dans `src/Docker/scripts`
-2. Copiez le dossier `src/exports_tsv_final` dans `src/Docker/scripts`
-3. Ensuite dans le dossier `src/Docker` renommer le fichier `.env.example` en `.env`.
-4. Dans le dossier `src/Docker` lancez le git bash et effectuer la commande 
+2. Décompresser le dosssier `exports_tsv_final.zip`
+3. Copiez le dossier `src/exports_tsv_final` dans `src/Docker/scripts`
+4. Ensuite dans le dossier `src/Docker` renommer le fichier `.env.example` en `.env`.
+5. Dans le dossier `src/Docker` lancez le git bash et effectuer la commande 
 ```Dockerfile 
 docker compose up -d --build
 ```
-5. Dans le gitbash lancez la commande:
+6. Dans le gitbash lancez la commande:
 ```bash
 docker exec -it db bash
 ```
-6. Ensuite executez cette commande
+7. Ensuite executez cette commande
 ```bash
 mysql -u root -p --local-infile=1 < scripts/create_db.sql
 ```
-7. Ouvrez  [`PHPMyAdmin`](http://localhost:8081/) pour vérifier si les données ont été bien insérées.
+8. Ouvrez  [`PHPMyAdmin`](http://localhost:8081/) pour vérifier si les données ont été bien insérées.
 
 ## Preuves de la création et des insértions
 Les load data s'est terminés sans erreur.  
