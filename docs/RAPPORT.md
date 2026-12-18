@@ -531,7 +531,25 @@ GRANT 'analyste' TO 'analyste'@'localhost';
 SHOW GRANTS FOR 'analyste';
 ```
 
+### Transactions
 
+### Requête 1
+
+```sql
+START TRANSACTION;
+
+DELETE FROM t_reservation WHERE vol_fk = 1;
+DELETE FROM t_vol WHERE vol_id = 1;
+
+ROLLBACK;
+
+```
+
+### Requête 2
+
+```sql
+
+```
 
 ## Sources
 
