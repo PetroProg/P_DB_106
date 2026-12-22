@@ -237,7 +237,7 @@ mysql -u root -p --local-infile=1 < /scripts/create_db.sql
 
 ## Preuves de la création et des insertions
 Les commandes `LOAD DATA` se sont terminées sans erreur (`0 Deleted`, `0 Skipped`, `0 Warnings` sur les 8 tables).
-*(Remarque : les 5 captures ci-dessous ont été réalisées lors de l'import initial, avant le changement de chemins et la mise en archive `src/exports_tsv_final.zip`. Elles affichent donc l'ancien chemin `/scripts/src/exports_tsv_final/...`, tandis que le script actuel `config/scripts/create_db.sql` utilise `/scripts/exports_tsv_final/exports_tsv_final/...` pour correspondre à la structure créée lors de la décompression du `.zip` sous Windows. Les 8 fichiers `.tsv` et les nombres de lignes importées restent identiques.)*
+*(Remarque : les 5 captures ci-dessous ont été réalisées lors de l'import initial, avant le changement de chemins et la mise en archive `src/exports_tsv_final.zip`. Elles affichent donc l'ancien chemin `/scripts/src/exports_tsv_final/...`, tandis que le script actuel `config/scripts/create_db.sql` utilise `/scripts/exports_tsv_final/exports_tsv_final/...` pour correspondre à la structure créée lors de la décompression du `.zip` sous Windows. Les 8 fichiers `.tsv` et les nombres de lignes importées restent identiques.)*  
 ![preuve-insertion](./img/preuve-load_data.png)
 
 ![preuve-create_db](./img/preuve-create_db.png)
