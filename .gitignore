@@ -3,3 +3,5 @@ config/Modelisation/*.lo1
 
 .env
 src/Docker/.env
+src/Docker/scripts/create_db.sql
+src/Docker/scripts/exports_tsv_final/

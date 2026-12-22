@@ -100,14 +100,14 @@ CREATE TABLE t_reservation(
    FOREIGN KEY(vol_fk) REFERENCES t_vol(vol_id)
 ) ENGINE=InnoDB;
 
-LOAD DATA LOCAL INFILE '/scripts/src/exports_tsv_final/t_type_avion.tsv'
+LOAD DATA LOCAL INFILE '/scripts/exports_tsv_final/exports_tsv_final/t_type_avion.tsv'
 INTO TABLE t_type_avion
 FIELDS TERMINATED BY '\t'
 LINES TERMINATED BY '\n'
 IGNORE 1 ROWS
 (type_avion_id, nom, description);
 
-LOAD DATA LOCAL INFILE '/scripts/src/exports_tsv_final/t_aeroport.tsv' 
+LOAD DATA LOCAL INFILE '/scripts/exports_tsv_final/exports_tsv_final/t_aeroport.tsv' 
 INTO TABLE t_aeroport 
 FIELDS TERMINATED BY '\t' 
 LINES TERMINATED BY '\n' 
@@ -115,42 +115,42 @@ IGNORE 1 ROWS
 (aeroport_id, @code, code_icao, nom)
 SET code_iata = NULLIF(@code, 'NULL');
 
-LOAD DATA LOCAL INFILE '/scripts/src/exports_tsv_final/t_compagnie.tsv'
+LOAD DATA LOCAL INFILE '/scripts/exports_tsv_final/exports_tsv_final/t_compagnie.tsv'
 INTO TABLE t_compagnie
 FIELDS TERMINATED BY '\t'
 LINES TERMINATED BY '\n'
 IGNORE 1 ROWS
 (compagnie_id, code_iata, nom, aeroport_fk);
 
-LOAD DATA LOCAL INFILE '/scripts/src/exports_tsv_final/t_avion.tsv'
+LOAD DATA LOCAL INFILE '/scripts/exports_tsv_final/exports_tsv_final/t_avion.tsv'
 INTO TABLE t_avion
 FIELDS TERMINATED BY '\t'
 LINES TERMINATED BY '\n'
 IGNORE 1 ROWS
 (avion_id, capacite, compagnie_fk, type_avion_fk);
 
-LOAD DATA LOCAL INFILE '/scripts/src/exports_tsv_final/t_passager.tsv'
+LOAD DATA LOCAL INFILE '/scripts/exports_tsv_final/exports_tsv_final/t_passager.tsv'
 INTO TABLE t_passager
 FIELDS TERMINATED BY '\t'
 LINES TERMINATED BY '\n'
 IGNORE 1 ROWS
 (passager_id, numero_passeport, nom, prenom);
 
-LOAD DATA LOCAL INFILE '/scripts/src/exports_tsv_final/t_programme_vol.tsv'
+LOAD DATA LOCAL INFILE '/scripts/exports_tsv_final/exports_tsv_final/t_programme_vol.tsv'
 INTO TABLE t_programme_vol
 FIELDS TERMINATED BY '\t'
 LINES TERMINATED BY '\n'
 IGNORE 1 ROWS
 (numero_vol, heure_depart, heure_arrivee, lundi, mardi, mercredi, jeudi, vendredi, samedi, dimanche, compagnie_fk, aeroport_arrivee_fk, aeroport_depart_fk);
 
-LOAD DATA LOCAL INFILE '/scripts/src/exports_tsv_final/t_vol.tsv'
+LOAD DATA LOCAL INFILE '/scripts/exports_tsv_final/exports_tsv_final/t_vol.tsv'
 INTO TABLE t_vol
 FIELDS TERMINATED BY '\t'
 LINES TERMINATED BY '\n'
 IGNORE 1 ROWS
 (vol_id, heure_depart, heure_arrivee, avion_fk, compagnie_fk, aeroport_arrivee_fk, aeroport_depart_fk, numero_vol_fk);
 
-LOAD DATA LOCAL INFILE '/scripts/src/exports_tsv_final/t_reservation.tsv'
+LOAD DATA LOCAL INFILE '/scripts/exports_tsv_final/exports_tsv_final/t_reservation.tsv'
 INTO TABLE t_reservation
 FIELDS TERMINATED BY '\t'
 LINES TERMINATED BY '\n'
